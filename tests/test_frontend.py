@@ -1,0 +1,42 @@
+from pathlib import Path
+from fastapi.testclient import TestClient
+from app.main import create_app
+
+
+def test_frontend_assets_and_accessibility_structure(tmp_path: Path):
+    client = TestClient(create_app(tmp_path / "m.joblib", tmp_path / "m.json"))
+    html_res = client.get("/")
+    assert html_res.status_code == 200
+    html = html_res.text
+
+    assert '<html lang="id">' in html
+    assert "<header" in html
+    assert "<main" in html
+    assert "<footer" in html
+    assert html.count("<h1") == 1
+    assert "<video" in html
+    assert "<canvas" in html
+    assert 'type="file"' in html
+    assert 'aria-live="polite"' in html
+    assert 'role="alert"' in html
+    assert "login" not in html.lower()
+
+    css_res = client.get("/static/styles.css")
+    assert css_res.status_code == 200
+    assert "aspect-ratio" in css_res.text
+
+    js_res = client.get("/static/app.js")
+    assert js_res.status_code == 200
+    assert "/api/predict" in js_res.text
+    assert "getUserMedia" in js_res.text
+
+
+def test_frontend_js_guide_crop_and_error_guards(tmp_path: Path):
+    client = TestClient(create_app(tmp_path / "m.joblib", tmp_path / "m.json"))
+    js = client.get("/static/app.js").text
+
+    assert "0.56" in js
+    assert "stopAutoScan" in js
+    assert "AbortController" in js
+    classify_body = js[js.index("async function classifyBlob"):]
+    assert classify_body.index("if (!res.ok)") < classify_body.index("updatePreview(blob)")

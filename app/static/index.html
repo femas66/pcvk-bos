@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klasifikasi Biji Kopi | Machine Learning Klasik</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Pengolahan Citra &amp; Visi Komputer</p>
+        <h1>Klasifikasi Jenis Biji Kopi</h1>
+      </div>
+      <div class="model-pill" id="headerModelPill">Memuat model...</div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <div id="errorBanner" class="alert-banner" role="alert" hidden></div>
+
+    <div class="layout-grid">
+      <section class="card camera-card" aria-labelledby="cameraHeading">
+        <div class="card-head">
+          <h2 id="cameraHeading">Kamera Pemindai</h2>
+          <span class="status-chip" id="cameraStateChip">Menyiapkan kamera</span>
+        </div>
+
+        <div class="camera-stage">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="guide-overlay" aria-hidden="true">
+            <div class="guide-box">
+              <span class="guide-caption">Letakkan 1 biji kopi di tengah</span>
+            </div>
+          </div>
+          <div id="cameraPlaceholder" class="camera-placeholder" hidden>
+            <p>Kamera tidak aktif. Anda tetap bisa mengunggah foto biji kopi.</p>
+          </div>
+        </div>
+
+        <canvas id="captureCanvas" width="640" height="640" hidden></canvas>
+
+        <div class="controls-stack">
+          <div class="primary-actions">
+            <button id="captureBtn" type="button" class="btn-primary">
+              Ambil Foto &amp; Klasifikasikan
+            </button>
+            <button id="uploadBtn" type="button" class="btn-secondary">
+              Upload Gambar
+            </button>
+            <label for="fileInput" class="visually-hidden">Pilih file gambar biji kopi</label>
+            <input id="fileInput" type="file" accept="image/*" class="visually-hidden">
+          </div>
+
+          <div class="secondary-controls">
+            <label class="switch-control" for="autoScanToggle">
+              <span>Scan Otomatis</span>
+              <input id="autoScanToggle" type="checkbox" switch>
+            </label>
+
+            <div class="camera-picker" id="cameraPicker" hidden>
+              <label for="cameraSelect">Kamera</label>
+              <select id="cameraSelect"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-labelledby="resultHeading">
+        <div class="card-head">
+          <h2 id="resultHeading">Hasil Klasifikasi</h2>
+          <span class="status-chip" id="contourChip" hidden></span>
+        </div>
+
+        <div id="resultStatus" class="result-body" aria-live="polite" role="status">
+          <div id="emptyState" class="empty-state">
+            <p class="empty-title">Belum ada hasil pemindaian</p>
+            <p class="empty-desc">
+              Arahkan satu biji kopi sangrai ke tengah bingkai di atas kertas atau latar polos terang, lalu tekan tombol klasifikasi.
+            </p>
+          </div>
+
+          <div id="predictionContent" class="prediction-content" hidden>
+            <div class="prediction-hero">
+              <img id="previewImage" class="preview-thumb" alt="Pratinjau citra biji kopi yang dianalisis" hidden>
+              <div>
+                <p class="hero-label">Jenis Terdeteksi</p>
+                <p class="hero-class" id="predictedClass">-</p>
+                <p class="hero-meta">
+                  Keyakinan <strong id="predictedConfidence">0%</strong>
+                  &middot; Model <strong id="predictedModel">-</strong>
+                </p>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h3>Probabilitas Kelas</h3>
+              <div id="probabilitiesList" class="prob-list"></div>
+            </div>
+
+            <div class="section-block">
+              <h3>Fitur Citra (Warna, GLCM, Bentuk)</h3>
+              <dl id="featureGrid" class="feature-grid"></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block benchmark-block">
+          <h3>Evaluasi Model ML Klasik</h3>
+          <div id="benchmarkList" class="benchmark-list">
+            <p class="muted-note">Menunggu informasi evaluasi model...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Klasifikasi non-Deep Learning berbasis fitur HSV, CIE Lab, GLCM, dan morfologi kontur dengan scikit-learn.</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

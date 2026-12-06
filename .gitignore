@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.superpowers/
+docs/
+archive/
+data/
+artifacts/
+.DS_Store
