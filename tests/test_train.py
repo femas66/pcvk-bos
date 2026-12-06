@@ -43,40 +43,47 @@ def test_discover_dataset_supports_flat_and_nested_splits(tmp_path: Path):
     assert classes_n == ["arabika", "liberika", "robusta"]
 
 
-def test_train_pipeline_compares_models_and_saves_artifacts(tmp_path: Path):
+def test_train_pipeline_compares_four_svm_scenarios_and_saves_artifacts(tmp_path: Path):
     data_dir = tmp_path / "dataset"
     out_dir = tmp_path / "artifacts"
     _make_synthetic_dataset(data_dir, nested=False, count_per_class=15)
 
     report = train_and_evaluate(data_dir, out_dir, cv_folds=3)
 
-    assert set(report["models"].keys()) == {"SVM", "RandomForest", "KNN"}
-    assert report["best_model"] in {"SVM", "RandomForest", "KNN"}
-    assert report["train_count"] + report["val_count"] + report["test_count"] == report["sample_count"]
-    assert report["val_count"] > 0 and report["test_count"] > 0
+    expected_scenarios = {
+        "S1 (80:20 Linear)",
+        "S2 (80:20 RBF)",
+        "S3 (70:30 Linear)",
+        "S4 (70:30 RBF)",
+    }
+    assert set(report["models"].keys()) == expected_scenarios
+    assert report["best_model"] in expected_scenarios
+    assert report["train_count"] + report["test_count"] == report["sample_count"]
+    assert report["test_count"] > 0
     assert 0.0 <= report["accuracy"] <= 1.0
+    assert 0.0 <= report["precision_macro"] <= 1.0
+    assert 0.0 <= report["recall_macro"] <= 1.0
     assert 0.0 <= report["f1_macro"] <= 1.0
     assert 0.0 <= report["roc_auc"] <= 1.0
-    assert 0.0 <= report["val_accuracy"] <= 1.0
-    assert 0.0 <= report["val_f1_macro"] <= 1.0
-    assert 0.0 <= report["val_roc_auc"] <= 1.0
     assert "overfitting_gap" in report
     assert len(report["confusion_matrix"]) == 3
 
     expected_best = max(
         report["models"].keys(),
         key=lambda k: (
-            report["models"][k]["val_f1_macro"],
-            report["models"][k]["val_accuracy"],
             report["models"][k]["cv_f1_macro"],
+            -abs(report["models"][k]["overfitting_gap"]),
         ),
     )
     assert report["best_model"] == expected_best
     for metrics in report["models"].values():
+        assert "split_ratio" in metrics
+        assert "kernel" in metrics
         assert "train_f1_macro" in metrics
-        assert "val_f1_macro" in metrics
+        assert "cv_f1_macro" in metrics
+        assert "precision_macro" in metrics
+        assert "recall_macro" in metrics
         assert "roc_auc" in metrics
-        assert "val_roc_auc" in metrics
         assert "overfitting_gap" in metrics
 
     model_path = out_dir / "coffee_model.joblib"
@@ -86,15 +93,22 @@ def test_train_pipeline_compares_models_and_saves_artifacts(tmp_path: Path):
 
     bundle = joblib.load(model_path)
     assert bundle["classes"] == ["arabika", "liberika", "robusta"]
-    assert len(bundle["feature_names"]) == 23
-    probs = bundle["pipeline"].predict_proba(np.zeros((1, 23)))
+    assert len(bundle["feature_names"]) == 9
+    probs = bundle["pipeline"].predict_proba(np.zeros((1, 9)))
     assert probs.shape == (1, 3)
     assert np.isclose(probs.sum(), 1.0)
 
     loaded_json = json.loads(metrics_path.read_text(encoding="utf-8"))
     assert loaded_json["best_model"] == report["best_model"]
 
-    forbidden = {"tensorflow", "torch", "keras", "ultralytics", "sklearn.neural_network"}
+    forbidden = {
+        "tensorflow",
+        "torch",
+        "keras",
+        "ultralytics",
+        "sklearn.neural_network",
+        "skimage",
+    }
     assert forbidden.isdisjoint(sys.modules.keys())
 
     report_repeat = train_and_evaluate(data_dir, out_dir / "repeat", cv_folds=3)
@@ -123,5 +137,5 @@ def test_train_skips_corrupt_class_without_misaligning_classes(tmp_path: Path):
     assert len(report["confusion_matrix"]) == 2
     bundle = joblib.load(out_dir / "coffee_model.joblib")
     assert bundle["classes"] == list(bundle["pipeline"].classes_) == ["arabika", "robusta"]
-    probs = bundle["pipeline"].predict_proba(np.zeros((1, 23)))
+    probs = bundle["pipeline"].predict_proba(np.zeros((1, 9)))
     assert probs.shape == (1, 2)

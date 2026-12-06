@@ -33,12 +33,15 @@ let runtimeError = "";
 const GUIDE_BOX_RATIO = 0.56;
 
 const FEATURE_LABELS = {
-  hue_mean: "Hue Rata-rata",
-  saturation_mean: "Saturasi Rata-rata",
-  glcm_contrast: "Kontras GLCM",
-  glcm_homogeneity: "Homogenitas GLCM",
-  aspect_ratio: "Rasio Aspek",
-  circularity: "Circularity",
+  R_mean: "R Mean",
+  R_std: "R Std",
+  R_skew: "R Skewness",
+  G_mean: "G Mean",
+  G_std: "G Std",
+  G_skew: "G Skewness",
+  B_mean: "B Mean",
+  B_std: "B Std",
+  B_skew: "B Skewness",
 };
 
 function renderErrorBanner() {
@@ -148,7 +151,7 @@ function renderBenchmarks(metrics) {
     return;
   }
 
-  const entries = Object.entries(metrics.models).sort((a, b) => b[1].f1_macro - a[1].f1_macro);
+  const entries = Object.entries(metrics.models);
   for (const [name, scores] of entries) {
     const row = document.createElement("div");
     row.className = name === metrics.best_model ? "benchmark-row is-best" : "benchmark-row";

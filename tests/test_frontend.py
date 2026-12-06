@@ -19,6 +19,9 @@ def test_frontend_assets_and_accessibility_structure(tmp_path: Path):
     assert 'type="file"' in html
     assert 'aria-live="polite"' in html
     assert 'role="alert"' in html
+    assert "Statistik RGB" in html
+    assert "SVM" in html
+    assert "glcm" not in html.lower()
     assert "login" not in html.lower()
 
     css_res = client.get("/static/styles.css")
@@ -31,12 +34,15 @@ def test_frontend_assets_and_accessibility_structure(tmp_path: Path):
     assert "getUserMedia" in js_res.text
 
 
-def test_frontend_js_guide_crop_and_error_guards(tmp_path: Path):
+def test_frontend_js_guide_crop_rgb_labels_and_error_guards(tmp_path: Path):
     client = TestClient(create_app(tmp_path / "m.joblib", tmp_path / "m.json"))
     js = client.get("/static/app.js").text
 
     assert "0.56" in js
     assert "stopAutoScan" in js
     assert "AbortController" in js
+    for name in ("R_mean", "R_std", "R_skew", "G_mean", "G_std", "G_skew", "B_mean", "B_std", "B_skew"):
+        assert name in js
+    assert "glcm" not in js.lower()
     classify_body = js[js.index("async function classifyBlob"):]
     assert classify_body.index("if (!res.ok)") < classify_body.index("updatePreview(blob)")

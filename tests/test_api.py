@@ -4,18 +4,22 @@ import cv2
 import joblib
 import numpy as np
 from fastapi.testclient import TestClient
-from sklearn.neighbors import KNeighborsClassifier
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
 from app.main import create_app
 from ml.features import FEATURE_NAMES
 
 
 def _write_dummy_bundle(model_path: Path, metrics_path: Path) -> None:
     rng = np.random.default_rng(0)
-    X = rng.normal(size=(12, 23))
+    X = rng.normal(size=(12, 9))
     y = ["arabika"] * 4 + ["liberika"] * 4 + ["robusta"] * 4
-    pipe = Pipeline([("scaler", StandardScaler()), ("clf", KNeighborsClassifier(n_neighbors=3))])
+    pipe = Pipeline([
+        ("scaler", StandardScaler()),
+        ("clf", CalibratedClassifierCV(SVC(kernel="linear", random_state=0), cv=2, ensemble=False)),
+    ])
     pipe.fit(X, y)
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(
@@ -23,12 +27,12 @@ def _write_dummy_bundle(model_path: Path, metrics_path: Path) -> None:
             "pipeline": pipe,
             "classes": ["arabika", "liberika", "robusta"],
             "feature_names": FEATURE_NAMES,
-            "best_model_name": "KNN",
+            "best_model_name": "S1 (80:20 Linear)",
         },
         model_path,
     )
     metrics_path.write_text(
-        '{"best_model": "KNN", "accuracy": 0.9, "f1_macro": 0.9, "models": {}}',
+        '{"best_model": "S1 (80:20 Linear)", "accuracy": 0.9, "f1_macro": 0.9, "models": {}}',
         encoding="utf-8",
     )
 
@@ -68,7 +72,7 @@ def test_predict_valid_image_returns_probabilities_and_summary(tmp_path: Path):
 
     health = client.get("/api/health").json()
     assert health["model_loaded"] is True
-    assert health["best_model_name"] == "KNN"
+    assert health["best_model_name"] == "S1 (80:20 Linear)"
     assert health["classes"] == ["arabika", "liberika", "robusta"]
 
     res = client.post("/api/predict", files={"file": ("bean.png", _encode_png_bytes(), "image/png")})
@@ -78,14 +82,17 @@ def test_predict_valid_image_returns_probabilities_and_summary(tmp_path: Path):
     assert 0.0 <= payload["confidence"] <= 1.0
     assert abs(sum(payload["probabilities"].values()) - 1.0) < 1e-4
     assert payload["contour_detected"] is True
-    assert payload["model_name"] == "KNN"
+    assert payload["model_name"] == "S1 (80:20 Linear)"
     assert set(payload["feature_summary"].keys()) == {
-        "hue_mean",
-        "saturation_mean",
-        "glcm_contrast",
-        "glcm_homogeneity",
-        "aspect_ratio",
-        "circularity",
+        "R_mean",
+        "R_std",
+        "R_skew",
+        "G_mean",
+        "G_std",
+        "G_skew",
+        "B_mean",
+        "B_std",
+        "B_skew",
     }
 
 

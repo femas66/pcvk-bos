@@ -1,16 +1,15 @@
-# Klasifikasi Jenis Biji Kopi (Classic Machine Learning)
+# Klasifikasi Citra Biji Kopi Dengan Fitur Statistik RGB dan Algoritma SVM
 
-Project ini adalah sistem pengolahan citra dan klasifikasi jenis biji kopi sangrai (**Arabika**, **Liberika**, dan **Robusta**) berbasis Machine Learning klasik tanpa Deep Learning. Sistem menganalisis karakteristik visual biji kopi dari sisi warna, tekstur permukaan, dan bentuk kontur untuk mengenali jenis biji kopi secara langsung melalui tangkapan kamera maupun upload gambar.
+Project ini adalah sistem pengolahan citra digital dan klasifikasi jenis biji kopi sangrai (**Arabika**, **Liberika**, dan **Robusta**) berbasis Machine Learning klasik tanpa Deep Learning. Metode diadaptasi dari jurnal *Klasifikasi Citra Biji Kopi Dengan Fitur Statistik RGB dan Algoritma SVM* (Faridah, Sari, & Maulana, 2026), dengan mengekstrak statistik warna langsung dari kanal Red, Green, dan Blue (RGB) lalu mengklasifikasikannya menggunakan **Support Vector Machine (SVM)** melalui tangkapan kamera maupun upload gambar.
 
 ## Cara Kerja Singkat
 
-1. Gambar dari kamera atau upload di-resize ke ukuran kerja `512x512` piksel.
-2. Biji kopi dipisahkan dari background menggunakan Otsu thresholding dan operasi morfologi.
-3. Dari area biji tersebut, sistem mengekstrak **23 fitur citra klasik**:
-   - **12 fitur warna**: mean dan standard deviation dari channel HSV serta CIE Lab.
-   - **6 fitur tekstur (GLCM)**: contrast, dissimilarity, homogeneity, energy, correlation, dan ASM pada crop area biji `128x128`.
-   - **5 fitur bentuk**: aspect ratio, circularity, solidity, eccentricity, dan extent.
-4. Vektor fitur diproses oleh model Machine Learning klasik (`scikit-learn`) untuk memprediksi jenis kopi beserta probabilitas tiap kelasnya.
+1. Gambar dari kamera atau upload di-resize ke ukuran standar `256x256` piksel.
+2. Sistem mengecek keberadaan objek biji kopi pada frame sebagai panduan deteksi kamera, lalu mengekstrak **9 fitur statistik RGB** langsung tanpa konversi ruang warna:
+   - **Kanal Red**: `R_mean`, `R_std`, `R_skew`
+   - **Kanal Green**: `G_mean`, `G_std`, `G_skew`
+   - **Kanal Blue**: `B_mean`, `B_std`, `B_skew`
+3. Fitur dinormalisasi dengan `StandardScaler` di dalam `Pipeline` dan diproses oleh model **SVM** (membandingkan 4 skenario pengujian: kernel **Linear** vs **RBF** pada split **80:20** dan **70:30**, dengan tuning parameter lewat **5-fold cross-validation** pada data latih).
 
 ## Dataset dan Hasil Evaluasi
 
@@ -20,23 +19,26 @@ Dataset di folder `archive/` berisi **1.913 gambar** biji kopi (`640x640` JPEG):
 - **Liberika**: 639 gambar
 - **Robusta**: 641 gambar
 
-Data dibagi menjadi **70% training (1.339 gambar)**, **15% validation (287 gambar)**, dan **15% testing (287 gambar)** dengan **5-fold cross-validation**. Pemilihan model terbaik ditentukan dari validation set, sedangkan test set hanya dipakai untuk evaluasi akhir. Segmentasi contour berhasil mendeteksi biji pada seluruh **1.913 gambar (100,0%)**.
+Seluruh **1.913 gambar (100,0%)** terdeteksi keberadaan objeknya. Pemilihan skenario terbaik ditentukan dari skor **CV F1-Macro** pada data latih tanpa menyentuh data test.
 
-### Perbandingan Model
+### Perbandingan 4 Skenario Pengujian SVM
 
-| Model | Test Accuracy | Test F1-Macro | Test AUC-ROC | Val Accuracy | Overfitting Gap | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| SVM (`C=50.0, gamma=scale`) | 90,24% | 90,24% | 96,60% | 93,03% | 0,0449 | Model Aktif |
-| Random Forest (`n_estimators=200, max_depth=14`) | 87,46% | 87,43% | 97,18% | 88,50% | 0,1158 | Pembanding |
-| KNN (`n_neighbors=5, weights=distance`) | 83,97% | 83,98% | 94,96% | 82,58% | 0,1748 | Pembanding |
+| Skenario | Split Data | Kernel | Test Accuracy | Precision | Recall | F1-Macro | AUC-ROC | CV F1-Macro | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | 80:20 | Linear (`C=100.0`) | 69,71% | 69,70% | 69,71% | 69,64% | 81,02% | 67,77% | Pembanding |
+| S2 | 80:20 | RBF (`C=100.0, gamma=0.5`) | 97,91% | 97,95% | 97,91% | 97,90% | 98,95% | 97,91% | Model Aktif |
+| S3 | 70:30 | Linear (`C=100.0`) | 70,91% | 71,05% | 70,91% | 70,88% | 82,19% | 65,64% | Pembanding |
+| S4 | 70:30 | RBF (`C=100.0, gamma=0.5`) | 97,74% | 97,74% | 97,74% | 97,73% | 99,12% | 96,94% | Pembanding |
 
-### Skor Per Kelas (Model Aktif: SVM pada 287 Data Test)
+*Catatan: Pada skenario aktif **S2 (80:20 RBF)** dengan 1.530 data train dan 383 data test, nilai `overfitting_gap` (`train_f1 - cv_f1`) tercatat sebesar `0,0137`.*
+
+### Skor Per Kelas (Skenario Aktif S2 pada 383 Data Test)
 
 | Kelas | Test Samples | Precision | Recall | F1-Score |
 | --- | --- | --- | --- | --- |
-| Arabika | 95 | 95,35% | 86,32% | 90,61% |
-| Liberika | 96 | 87,76% | 89,58% | 88,66% |
-| Robusta | 96 | 88,35% | 94,79% | 91,46% |
+| Arabika | 127 | 98,44% | 99,21% | 98,82% |
+| Liberika | 128 | 96,24% | 100,00% | 98,08% |
+| Robusta | 128 | 99,18% | 94,53% | 96,80% |
 
 ## Library dan Tech Stack
 
@@ -46,14 +48,13 @@ Project ini berjalan di **Python 3.12** (dikelola lewat `uv`) dan frontend vanil
 - `fastapi` (`>=0.115.0`) - Web framework untuk REST API dan static files.
 - `uvicorn[standard]` (`>=0.32.0`) - ASGI server untuk menjalankan backend secara lokal.
 - `python-multipart` (`>=0.0.12`) - Menangani upload file gambar (`multipart/form-data`, batas 10 MB).
-- `opencv-python-headless` (`>=4.10.0.84`) - Resize gambar, konversi ruang warna (HSV, CIE Lab, Grayscale), thresholding, dan contour extraction.
-- `scikit-image` (`>=0.24.0`) - Ekstraksi fitur tekstur GLCM (`graycomatrix` dan `graycoprops`).
-- `scikit-learn` (`>=1.5.2`) - `StandardScaler`, `GridSearchCV`, dan model SVM, Random Forest, serta KNN.
-- `numpy` (`>=1.26.4,<2.3.0`) - Pengolahan array numerik dan vektor fitur.
+- `opencv-python-headless` (`>=4.10.0.84`) - Resize gambar `256x256`, konversi BGR ke RGB, dan deteksi keberadaan objek.
+- `scikit-learn` (`>=1.5.2`) - `StandardScaler`, `GridSearchCV`, `CalibratedClassifierCV`, algoritma **SVM** (Linear & RBF), serta metrik evaluasi.
+- `numpy` (`>=1.26.4,<2.3.0`) - Perhitungan mean, standard deviation, dan skewness tiap kanal RGB.
 - `joblib` (`>=1.4.2`) - Menyimpan dan memuat file model terlatih (`.joblib`).
 
 **Dev dan testing libraries:**
-- `pytest` (`>=8.3.3`) - Test runner untuk 20 automated test.
+- `pytest` (`>=8.3.3`) - Test runner untuk 19 automated test.
 - `httpx` (`>=0.27.2`) - HTTP client untuk pengujian endpoint FastAPI.
 
 **Frontend:**
@@ -61,10 +62,10 @@ Project ini berjalan di **Python 3.12** (dikelola lewat `uv`) dan frontend vanil
 
 ## Struktur Folder
 
-- `ml/features.py` - Preprocessing gambar, segmentasi objek biji, dan ekstraksi 23 fitur.
-- `ml/train.py` - Script training dan komparasi SVM, Random Forest, dan KNN.
+- `ml/features.py` - Preprocessing `256x256`, deteksi keberadaan objek, dan ekstraksi 9 fitur statistik RGB.
+- `ml/train.py` - Script training dan evaluasi 4 skenario SVM (`S1` hingga `S4`).
 - `app/main.py` - Server FastAPI (`/`, `/api/health`, `/api/predict`).
-- `app/static/` - UI web kamera, upload gambar, dan panel hasil prediksi.
+- `app/static/` - Antarmuka kamera, upload gambar, panel hasil prediksi, dan ringkasan 9 fitur RGB.
 - `archive/` - Dataset gambar per kelas (`arabika`, `liberika`, `robusta`).
 - `artifacts/` - Output model terlatih (`coffee_model.joblib`) dan metrik (`metrics.json`).
 - `tests/` - Automated test untuk fitur, training, API, dan frontend.
@@ -85,7 +86,7 @@ uv sync --dev
 
 ### 2. Training Model (Opsional)
 
-Model siap pakai sudah ada di `artifacts/coffee_model.joblib`. Jika dataset di `archive/` berubah dan ingin melatih ulang:
+Model siap pakai tersimpan di `artifacts/coffee_model.joblib`. Jika dataset di `archive/` berubah dan ingin melatih ulang:
 
 ```bash
 uv run python -m ml.train --data-dir archive --output-dir artifacts
@@ -103,7 +104,7 @@ Buka browser dan akses:
 http://127.0.0.1:8000
 ```
 
-Tips kamera: letakkan 1 biji kopi di tengah guide box di atas kertas putih atau background polos terang agar contour biji terbaca jelas. Jika tidak ada kamera atau izin ditolak, gunakan tombol **Upload Gambar**.
+Tips kamera: letakkan 1 biji kopi di tengah guide box di atas kertas putih atau background polos terang agar objek terdeteksi jelas. Jika tidak ada kamera atau izin ditolak, gunakan tombol **Upload Gambar**.
 
 ### 4. Jalankan Test
 

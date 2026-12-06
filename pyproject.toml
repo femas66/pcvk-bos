@@ -1,7 +1,7 @@
 [project]
 name = "coffee-classifier"
 version = "0.1.0"
-description = "Klasifikasi jenis biji kopi sangrai menggunakan Machine Learning klasik dan kamera web"
+description = "Klasifikasi citra biji kopi menggunakan fitur statistik RGB dan algoritma Support Vector Machine (SVM)"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi>=0.115.0",
@@ -9,7 +9,6 @@ dependencies = [
     "numpy>=1.26.4,<2.3.0",
     "opencv-python-headless>=4.10.0.84",
     "python-multipart>=0.0.12",
-    "scikit-image>=0.24.0",
     "scikit-learn>=1.5.2",
     "uvicorn[standard]>=0.32.0",
 ]
