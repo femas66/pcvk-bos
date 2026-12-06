@@ -52,9 +52,32 @@ def test_train_pipeline_compares_models_and_saves_artifacts(tmp_path: Path):
 
     assert set(report["models"].keys()) == {"SVM", "RandomForest", "KNN"}
     assert report["best_model"] in {"SVM", "RandomForest", "KNN"}
+    assert report["train_count"] + report["val_count"] + report["test_count"] == report["sample_count"]
+    assert report["val_count"] > 0 and report["test_count"] > 0
     assert 0.0 <= report["accuracy"] <= 1.0
     assert 0.0 <= report["f1_macro"] <= 1.0
+    assert 0.0 <= report["roc_auc"] <= 1.0
+    assert 0.0 <= report["val_accuracy"] <= 1.0
+    assert 0.0 <= report["val_f1_macro"] <= 1.0
+    assert 0.0 <= report["val_roc_auc"] <= 1.0
+    assert "overfitting_gap" in report
     assert len(report["confusion_matrix"]) == 3
+
+    expected_best = max(
+        report["models"].keys(),
+        key=lambda k: (
+            report["models"][k]["val_f1_macro"],
+            report["models"][k]["val_accuracy"],
+            report["models"][k]["cv_f1_macro"],
+        ),
+    )
+    assert report["best_model"] == expected_best
+    for metrics in report["models"].values():
+        assert "train_f1_macro" in metrics
+        assert "val_f1_macro" in metrics
+        assert "roc_auc" in metrics
+        assert "val_roc_auc" in metrics
+        assert "overfitting_gap" in metrics
 
     model_path = out_dir / "coffee_model.joblib"
     metrics_path = out_dir / "metrics.json"
@@ -73,6 +96,9 @@ def test_train_pipeline_compares_models_and_saves_artifacts(tmp_path: Path):
 
     forbidden = {"tensorflow", "torch", "keras", "ultralytics", "sklearn.neural_network"}
     assert forbidden.isdisjoint(sys.modules.keys())
+
+    report_repeat = train_and_evaluate(data_dir, out_dir / "repeat", cv_folds=3)
+    assert report_repeat["models"] == report["models"]
 
 
 def test_train_raises_on_insufficient_classes(tmp_path: Path):

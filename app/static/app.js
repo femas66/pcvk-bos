@@ -157,7 +157,8 @@ function renderBenchmarks(metrics) {
     label.textContent = name === metrics.best_model ? `${name} (Aktif)` : name;
 
     const val = document.createElement("span");
-    val.textContent = `Akurasi ${(scores.accuracy * 100).toFixed(1)}% · F1 ${(scores.f1_macro * 100).toFixed(1)}%`;
+    const aucText = scores.roc_auc != null ? ` · AUC ${(scores.roc_auc * 100).toFixed(1)}%` : "";
+    val.textContent = `Akurasi ${(scores.accuracy * 100).toFixed(1)}% · F1 ${(scores.f1_macro * 100).toFixed(1)}%${aucText}`;
 
     row.append(label, val);
     benchmarkList.appendChild(row);

@@ -20,23 +20,23 @@ Dataset di folder `archive/` berisi **1.913 gambar** biji kopi (`640x640` JPEG):
 - **Liberika**: 639 gambar
 - **Robusta**: 641 gambar
 
-Data dibagi menjadi **80% training (1.530 gambar)** dan **20% testing (383 gambar)** dengan **5-fold cross-validation**. Segmentasi contour berhasil mendeteksi biji pada seluruh **1.913 gambar (100,0%)**.
+Data dibagi menjadi **70% training (1.339 gambar)**, **15% validation (287 gambar)**, dan **15% testing (287 gambar)** dengan **5-fold cross-validation**. Pemilihan model terbaik ditentukan dari validation set, sedangkan test set hanya dipakai untuk evaluasi akhir. Segmentasi contour berhasil mendeteksi biji pada seluruh **1.913 gambar (100,0%)**.
 
 ### Perbandingan Model
 
-| Model | Test Accuracy | Test F1-Macro | CV F1-Macro | Status |
-| --- | --- | --- | --- | --- |
-| SVM (`C=10.0, gamma=scale`) | 89,03% | 89,05% | 89,36% | Model Aktif |
-| Random Forest (`n_estimators=200`) | 85,90% | 85,89% | 88,50% | Pembanding |
-| KNN (`n_neighbors=3, weights=distance`) | 83,81% | 83,81% | 84,68% | Pembanding |
+| Model | Test Accuracy | Test F1-Macro | Test AUC-ROC | Val Accuracy | Overfitting Gap | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| SVM (`C=50.0, gamma=scale`) | 90,24% | 90,24% | 96,60% | 93,03% | 0,0449 | Model Aktif |
+| Random Forest (`n_estimators=200, max_depth=14`) | 87,46% | 87,43% | 97,18% | 88,50% | 0,1158 | Pembanding |
+| KNN (`n_neighbors=5, weights=distance`) | 83,97% | 83,98% | 94,96% | 82,58% | 0,1748 | Pembanding |
 
-### Skor Per Kelas (Model Aktif: SVM pada 383 Data Test)
+### Skor Per Kelas (Model Aktif: SVM pada 287 Data Test)
 
 | Kelas | Test Samples | Precision | Recall | F1-Score |
 | --- | --- | --- | --- | --- |
-| Arabika | 127 | 89,43% | 86,61% | 88,00% |
-| Liberika | 128 | 92,86% | 91,41% | 92,13% |
-| Robusta | 128 | 85,07% | 89,06% | 87,02% |
+| Arabika | 95 | 95,35% | 86,32% | 90,61% |
+| Liberika | 96 | 87,76% | 89,58% | 88,66% |
+| Robusta | 96 | 88,35% | 94,79% | 91,46% |
 
 ## Library dan Tech Stack
 
