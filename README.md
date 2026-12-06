@@ -1,6 +1,6 @@
 # Klasifikasi Jenis Biji Kopi (Classic Machine Learning)
 
-Website lokal untuk mengklasifikasikan jenis biji kopi sangrai (**Arabika**, **Liberika**, dan **Robusta**) lewat kamera browser atau upload gambar, tanpa fitur login dan tanpa Deep Learning.
+Project ini adalah sistem pengolahan citra dan klasifikasi jenis biji kopi sangrai (**Arabika**, **Liberika**, dan **Robusta**) berbasis Machine Learning klasik tanpa Deep Learning. Sistem menganalisis karakteristik visual biji kopi dari sisi warna, tekstur permukaan, dan bentuk kontur untuk mengenali jenis biji kopi secara langsung melalui tangkapan kamera maupun upload gambar.
 
 ## Cara Kerja Singkat
 
@@ -91,7 +91,7 @@ Model siap pakai sudah ada di `artifacts/coffee_model.joblib`. Jika dataset di `
 uv run python -m ml.train --data-dir archive --output-dir artifacts
 ```
 
-### 3. Jalankan Website
+### 3. Jalankan Aplikasi
 
 ```bash
 uv run uvicorn app.main:app --reload
