@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import cv2
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import joblib
@@ -55,6 +55,13 @@ def create_app(
 
     if static_dir.is_dir():
         api.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+    @api.middleware("http")
+    async def no_cache_frontend(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @api.get("/", include_in_schema=False)
     def index() -> FileResponse:

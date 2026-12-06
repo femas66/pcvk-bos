@@ -6,7 +6,6 @@ const fileInput = document.getElementById("fileInput");
 const autoScanToggle = document.getElementById("autoScanToggle");
 const cameraPicker = document.getElementById("cameraPicker");
 const cameraSelect = document.getElementById("cameraSelect");
-const cameraStateChip = document.getElementById("cameraStateChip");
 const cameraPlaceholder = document.getElementById("cameraPlaceholder");
 const errorBanner = document.getElementById("errorBanner");
 const headerModelPill = document.getElementById("headerModelPill");
@@ -105,8 +104,6 @@ async function populateCameras(currentDeviceId) {
 async function startCamera(deviceId) {
   if (!navigator.mediaDevices?.getUserMedia) {
     stopAutoScan();
-    cameraStateChip.textContent = "Kamera tidak didukung";
-    cameraStateChip.className = "status-chip is-warn";
     cameraPlaceholder.hidden = false;
     captureBtn.disabled = true;
     autoScanToggle.disabled = true;
@@ -123,8 +120,6 @@ async function startCamera(deviceId) {
     activeStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
     videoEl.srcObject = activeStream;
     cameraPlaceholder.hidden = true;
-    cameraStateChip.textContent = "Kamera aktif";
-    cameraStateChip.className = "status-chip is-ok";
     autoScanToggle.disabled = !modelReady;
     captureBtn.disabled = !modelReady;
     setRuntimeError("");
@@ -132,8 +127,6 @@ async function startCamera(deviceId) {
     await populateCameras(trackSettings?.deviceId);
   } catch (err) {
     stopAutoScan();
-    cameraStateChip.textContent = "Kamera nonaktif";
-    cameraStateChip.className = "status-chip is-warn";
     cameraPlaceholder.hidden = false;
     captureBtn.disabled = true;
     autoScanToggle.disabled = true;

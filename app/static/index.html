@@ -4,15 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Klasifikasi Biji Kopi | Statistik RGB &amp; SVM</title>
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=2">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <div>
-        <p class="eyebrow">Pengolahan Citra &amp; Visi Komputer</p>
-        <h1>Klasifikasi Jenis Biji Kopi</h1>
-      </div>
+      <h1>Klasifikasi Jenis Biji Kopi</h1>
       <div class="model-pill" id="headerModelPill">Memuat model...</div>
     </div>
   </header>
@@ -21,11 +18,7 @@
     <div id="errorBanner" class="alert-banner" role="alert" hidden></div>
 
     <div class="layout-grid">
-      <section class="card camera-card" aria-labelledby="cameraHeading">
-        <div class="card-head">
-          <h2 id="cameraHeading">Kamera Pemindai</h2>
-          <span class="status-chip" id="cameraStateChip">Menyiapkan kamera</span>
-        </div>
+      <section class="card camera-card" aria-label="Kamera">
 
         <div class="camera-stage">
           <video id="cameraVideo" autoplay playsinline muted></video>
@@ -116,12 +109,6 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>Klasifikasi biji kopi berbasis 9 fitur statistik warna RGB (Mean, Std, Skewness) dan algoritma Support Vector Machine (SVM).</p>
-    </div>
-  </footer>
-
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ def test_frontend_assets_and_accessibility_structure(tmp_path: Path):
     assert '<html lang="id">' in html
     assert "<header" in html
     assert "<main" in html
-    assert "<footer" in html
+    assert "<footer" not in html
     assert html.count("<h1") == 1
     assert "<video" in html
     assert "<canvas" in html
@@ -21,17 +21,26 @@ def test_frontend_assets_and_accessibility_structure(tmp_path: Path):
     assert 'role="alert"' in html
     assert "Statistik RGB" in html
     assert "SVM" in html
+    assert "Kamera Pemindai" not in html
+    assert "Kamera aktif" not in html
+    assert "Pengolahan Citra" not in html
     assert "glcm" not in html.lower()
     assert "login" not in html.lower()
+    assert "/static/styles.css?v=2" in html
+    assert "/static/app.js?v=2" in html
 
     css_res = client.get("/static/styles.css")
     assert css_res.status_code == 200
+    assert "no-cache" in css_res.headers.get("cache-control", "")
     assert "aspect-ratio" in css_res.text
+    assert "#0d6efd" in css_res.text
+    assert "#9a4412" not in css_res.text
 
     js_res = client.get("/static/app.js")
     assert js_res.status_code == 200
     assert "/api/predict" in js_res.text
     assert "getUserMedia" in js_res.text
+    assert "Kamera aktif" not in js_res.text
 
 
 def test_frontend_js_guide_crop_rgb_labels_and_error_guards(tmp_path: Path):
