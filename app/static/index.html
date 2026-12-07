@@ -9,12 +9,126 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <h1>Klasifikasi Jenis Biji Kopi</h1>
-      <div class="model-pill" id="headerModelPill">Memuat model...</div>
+      <a class="site-brand" href="/">Klasifikasi Kopi</a>
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a href="#jenis-kopi">Jenis kopi</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#fitur">Fitur RGB</a>
+        <a href="#referensi">Referensi</a>
+        <a class="nav-action" href="#klasifikasi">Klasifikasi <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
   </header>
 
   <main class="container workspace">
+    <section class="landing-hero" aria-labelledby="landingHeading">
+      <div class="landing-copy">
+        <h1 id="landingHeading">Kenali jenis <em>biji kopi sangrai.</em></h1>
+        <p>Bedakan Arabika, Liberika, dan Robusta dari satu foto menggunakan statistik warna dan model SVM.</p>
+        <div class="landing-actions">
+          <a class="landing-action" href="#klasifikasi">Mulai klasifikasi <span aria-hidden="true">↗</span></a>
+          <a class="landing-secondary" href="#dataset">Lihat dataset <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="landing-visual">
+        <img src="/static/coffee-hero.webp" alt="" width="1254" height="1254" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="landing-section" id="jenis-kopi" aria-labelledby="classesHeading">
+      <h2 id="classesHeading">Tiga jenis kopi yang dikenali</h2>
+      <div class="coffee-gallery">
+        <figure>
+          <div class="gallery-photo"><img src="/static/arabika-sample.jpg" alt="Satu biji kopi Arabika sangrai" width="640" height="640" loading="lazy"></div>
+          <figcaption>Arabika</figcaption>
+        </figure>
+        <figure>
+          <div class="gallery-photo"><img src="/static/liberika-sample.jpg" alt="Satu biji kopi Liberika sangrai" width="640" height="640" loading="lazy"></div>
+          <figcaption>Liberika</figcaption>
+        </figure>
+        <figure>
+          <div class="gallery-photo"><img src="/static/robusta-sample.jpg" alt="Satu biji kopi Robusta sangrai" width="640" height="640" loading="lazy"></div>
+          <figcaption>Robusta</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="dataset-section" id="dataset" aria-labelledby="datasetHeading">
+      <div>
+        <h2 id="datasetHeading">Dataset model</h2>
+        <p class="dataset-total" id="datasetTotal">—</p>
+        <p class="dataset-label">Total gambar dalam dataset</p>
+      </div>
+      <div>
+        <p id="datasetNotice" class="muted-note" role="status">Memuat data pelatihan…</p>
+        <table class="dataset-chart" id="datasetChart" hidden>
+          <caption>Distribusi gambar per jenis kopi</caption>
+          <thead>
+            <tr><th scope="col">Jenis kopi</th><th scope="col">Jumlah gambar</th></tr>
+          </thead>
+          <tbody id="datasetRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="landing-section" id="cara-kerja" aria-labelledby="workflowHeading">
+      <h2 id="workflowHeading">Langkah yang dilakukan program</h2>
+      <ol class="workflow-steps">
+        <li>
+          <h3>Terima dan validasi gambar</h3>
+          <p>Program menerima foto dari kamera atau unggahan, lalu memeriksa format, ukuran maksimum 10 MB, dan apakah gambar bisa dibaca.</p>
+        </li>
+        <li>
+          <h3>Siapkan citra dan cek kontur</h3>
+          <p>OpenCV mengubah ukuran gambar ke 256 × 256 piksel. Pemeriksaan ukuran dan kontras kontur menghasilkan indikator visual.</p>
+        </li>
+        <li>
+          <h3>Ekstrak dan standarkan fitur</h3>
+          <p>Program menghitung sembilan fitur warna dari seluruh citra. Pipeline menstandarkan nilainya menggunakan parameter dari tahap pelatihan.</p>
+        </li>
+        <li>
+          <h3>Klasifikasikan dan tampilkan hasil</h3>
+          <p>SVM menghitung probabilitas tiap kelas. Browser menampilkan kelas dengan skor tertinggi, rincian probabilitas, fitur RGB, dan status kontur.</p>
+        </li>
+      </ol>
+      <p class="workflow-note">Model dilatih sebelum pemindaian. Program membandingkan kernel Linear dan RBF pada pembagian data 80:20 dan 70:30, lalu menyimpan model dengan F1-macro validasi silang terbaik.</p>
+    </section>
+
+    <section class="landing-section feature-explainer" id="fitur" aria-labelledby="featureHeading">
+      <div>
+        <h2 id="featureHeading">9 fitur statistik RGB</h2>
+        <p>Tiga statistik dihitung untuk setiap kanal warna dari citra berukuran 256 × 256 piksel.</p>
+        <dl>
+          <div><dt>Mean</dt><dd>Rata-rata intensitas piksel.</dd></div>
+          <div><dt>Std</dt><dd>Simpangan baku intensitas piksel.</dd></div>
+          <div><dt>Skewness</dt><dd>Kemencengan distribusi intensitas.</dd></div>
+        </dl>
+      </div>
+      <table class="feature-table">
+        <caption>Fitur yang masuk ke model</caption>
+        <thead><tr><th scope="col">Kanal</th><th scope="col">Mean</th><th scope="col">Std</th><th scope="col">Skewness</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Merah</th><td><code>R_mean</code></td><td><code>R_std</code></td><td><code>R_skew</code></td></tr>
+          <tr><th scope="row">Hijau</th><td><code>G_mean</code></td><td><code>G_std</code></td><td><code>G_skew</code></td></tr>
+          <tr><th scope="row">Biru</th><td><code>B_mean</code></td><td><code>B_std</code></td><td><code>B_skew</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="landing-section photo-guide" id="panduan-foto" aria-labelledby="photoHeading">
+      <h2 id="photoHeading">Panduan mengambil foto</h2>
+      <ul>
+        <li>Gunakan satu biji kopi sangrai di atas kertas putih atau latar polos terang.</li>
+        <li>Letakkan biji di tengah bingkai dengan cahaya merata dan sedikit bayangan.</li>
+        <li>Pastikan biji terlihat tajam dan utuh sebelum mengambil foto.</li>
+      </ul>
+    </section>
+
+    <div class="scanner-heading" id="klasifikasi">
+      <h2>Uji klasifikasi</h2>
+      <div class="model-pill" id="headerModelPill">Memuat model...</div>
+    </div>
     <div id="errorBanner" class="alert-banner" role="alert" hidden></div>
 
     <div class="layout-grid">
@@ -27,8 +141,11 @@
               <span class="guide-caption">Letakkan 1 biji kopi di tengah</span>
             </div>
           </div>
-          <div id="cameraPlaceholder" class="camera-placeholder" hidden>
-            <p>Kamera tidak aktif. Anda tetap bisa mengunggah foto biji kopi.</p>
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            <div>
+              <p>Kamera belum dinyalakan.</p>
+              <button id="startCameraBtn" class="btn-primary" type="button">Nyalakan kamera</button>
+            </div>
           </div>
         </div>
 
@@ -36,7 +153,7 @@
 
         <div class="controls-stack">
           <div class="primary-actions">
-            <button id="captureBtn" type="button" class="btn-primary">
+            <button id="captureBtn" type="button" class="btn-primary" disabled>
               Ambil Foto &amp; Klasifikasikan
             </button>
             <button id="uploadBtn" type="button" class="btn-secondary">
@@ -49,7 +166,7 @@
           <div class="secondary-controls">
             <label class="switch-control" for="autoScanToggle">
               <span>Scan Otomatis</span>
-              <input id="autoScanToggle" type="checkbox" switch>
+              <input id="autoScanToggle" type="checkbox" switch disabled>
             </label>
 
             <div class="camera-picker" id="cameraPicker" hidden>
@@ -107,6 +224,32 @@
         </div>
       </section>
     </div>
+
+    <section class="landing-section results-guide" id="panduan-hasil" aria-labelledby="resultsGuideHeading">
+      <h2 id="resultsGuideHeading">Cara membaca hasil</h2>
+      <details>
+        <summary>Apa arti persentase keyakinan?</summary>
+        <p>Persentase itu adalah skor model untuk kelas dengan probabilitas tertinggi. Jika dua skor berdekatan, coba ambil foto lain dengan cahaya dan latar yang lebih merata.</p>
+      </details>
+      <details>
+        <summary>Apa yang diperiksa oleh deteksi kontur?</summary>
+        <p>Sistem mencari area dengan ukuran dan kontras tertentu terhadap latar. Foto objek lain yang memiliki kontur jelas juga bisa mendapat label kopi karena model selalu memilih salah satu dari tiga kelas.</p>
+      </details>
+      <details>
+        <summary>Apa arti akurasi pada panel evaluasi?</summary>
+        <p>Akurasi menunjukkan persentase prediksi yang benar pada data uji tiap skenario. Hasil pada kamera Anda bisa berbeda karena pencahayaan, latar, dan jarak pengambilan foto.</p>
+      </details>
+    </section>
+
+    <section class="landing-section card" id="referensi" aria-labelledby="referenceHeading">
+      <h2 id="referenceHeading">Referensi penelitian</h2>
+      <p>Proyek ini mengadaptasi ekstraksi sembilan fitur statistik RGB dan klasifikasi dengan SVM dari penelitian Faridah, Sari, dan Maulana.</p>
+      <p>Penelitian menggunakan 750 citra Arabika, Robusta, dan Excelsa. Dataset proyek ini menggunakan label Arabika, Liberika, dan Robusta. Angka pada panel evaluasi berasal dari pengujian model proyek ini.</p>
+      <p>Faridah, R. N., Sari, A. P., &amp; Maulana, H. (2026).
+        <cite><a href="https://doi.org/10.33050/cerita.v12i2.3887">Klasifikasi Citra Biji Kopi dengan Fitur Statistik RGB dan Algoritma SVM</a></cite>.
+        Journal CERITA, 12(2), 282–290.
+      </p>
+    </section>
   </main>
 
   <script src="/static/app.js?v=2"></script>

@@ -7,6 +7,7 @@ const autoScanToggle = document.getElementById("autoScanToggle");
 const cameraPicker = document.getElementById("cameraPicker");
 const cameraSelect = document.getElementById("cameraSelect");
 const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+const startCameraBtn = document.getElementById("startCameraBtn");
 const errorBanner = document.getElementById("errorBanner");
 const headerModelPill = document.getElementById("headerModelPill");
 const contourChip = document.getElementById("contourChip");
@@ -19,6 +20,11 @@ const predictedModel = document.getElementById("predictedModel");
 const probabilitiesList = document.getElementById("probabilitiesList");
 const featureGrid = document.getElementById("featureGrid");
 const benchmarkList = document.getElementById("benchmarkList");
+const datasetTotal = document.getElementById("datasetTotal");
+const datasetNotice = document.getElementById("datasetNotice");
+const datasetChart = document.getElementById("datasetChart");
+const datasetRows = document.getElementById("datasetRows");
+const formatCount = new Intl.NumberFormat("id-ID");
 
 let activeStream = null;
 let autoScanTimer = null;
@@ -161,9 +167,44 @@ function renderBenchmarks(metrics) {
   }
 }
 
+function renderDataset(metrics) {
+  const counts = Object.entries(metrics?.class_counts ?? {})
+    .filter(([, count]) => Number.isInteger(count) && count >= 0);
+  const total = metrics?.sample_count;
+
+  if (Number.isInteger(total) && total >= 0) {
+    datasetTotal.textContent = formatCount.format(total);
+  }
+  if (!counts.length) {
+    datasetNotice.textContent = "Rincian jumlah gambar per jenis kopi belum tersedia.";
+    return;
+  }
+
+  const scale = Math.max(1, Math.ceil(Math.max(...counts.map(([, count]) => count)) / 100) * 100);
+  for (const [name, count] of counts) {
+    const row = datasetRows.insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = name;
+    row.append(label);
+
+    const cell = row.insertCell();
+    const value = document.createElement("span");
+    value.textContent = formatCount.format(count);
+    const bar = document.createElement("span");
+    bar.className = "dataset-bar";
+    bar.style.setProperty("--bar-width", `${count / scale * 100}%`);
+    bar.setAttribute("aria-hidden", "true");
+    cell.append(value, bar);
+  }
+  datasetChart.hidden = false;
+  datasetNotice.hidden = true;
+}
+
 async function loadHealth() {
   try {
     const res = await fetch("/api/health");
+    if (!res.ok) throw new Error("Gagal memuat status server.");
     const data = await res.json();
     modelReady = Boolean(data.model_loaded);
 
@@ -180,9 +221,11 @@ async function loadHealth() {
       setModelNotice("Model klasifikasi belum tersedia. Jalankan pelatihan dataset terlebih dahulu.");
     }
     renderBenchmarks(data.metrics);
+    renderDataset(data.metrics);
   } catch {
     headerModelPill.textContent = "Server tidak terhubung";
     setModelNotice("Gagal menghubungi server backend.");
+    datasetNotice.textContent = "Dataset gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
   }
 }
 
@@ -340,11 +383,19 @@ cameraSelect.addEventListener("change", () => {
   startCamera(cameraSelect.value);
 });
 
+startCameraBtn.addEventListener("click", async () => {
+  startCameraBtn.disabled = true;
+  try {
+    await startCamera();
+  } finally {
+    startCameraBtn.disabled = false;
+  }
+});
+
 window.addEventListener("beforeunload", stopCameraStream);
 
 async function init() {
   await loadHealth();
-  await startCamera();
 }
 
 init();
